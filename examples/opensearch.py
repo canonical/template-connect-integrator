@@ -66,9 +66,11 @@ class Integrator(BaseIntegrator):
     @override
     def setup(self) -> None:
         db = self.helpers.fetch_all_relation_data(self.CLIENT_REL)
+        endpoints = [endpoint.strip() for endpoint in db.get("endpoints", "").split(",") if endpoint.strip()]
+        connection_url = ",".join(f"https://{endpoint}" for endpoint in endpoints)
         self.configure(
             {
-                "connection.url": f"https://{db.get('endpoints')}",
+                "connection.url": connection_url,
                 "connection.username": db.get("username"),
                 "connection.password": db.get("password"),
             }

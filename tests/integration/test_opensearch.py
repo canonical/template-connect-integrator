@@ -82,7 +82,7 @@ async def test_deploy_cluster(ops_test: OpsTest, deploy_kafka_connect):
             channel=OPENSEARCH_CHANNEL,
             application_name=OPENSEARCH_APP,
             config={"profile": "testing"},
-            num_units=1,
+            num_units=3,
             series="jammy",
         ),
         ops_test.model.deploy(
