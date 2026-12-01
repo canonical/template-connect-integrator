@@ -15,6 +15,7 @@ from kafka.admin import NewTopic
 from ops.model import Unit
 from pytest_operator.plugin import OpsTest
 
+APP_SERIES = "noble"
 K8S_IMAGE = "ubuntu/python:3.10-22.04"
 CONNECT_APP = "kafka-connect"
 CONNECT_CHANNEL = "4/edge"

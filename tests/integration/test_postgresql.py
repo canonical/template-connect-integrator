@@ -9,6 +9,7 @@ import string
 
 import pytest
 from helpers import (
+    APP_SERIES,
     CONNECT_APP,
     KAFKA_APP,
     PLUGIN_RESOURCE_KEY,
@@ -103,6 +104,7 @@ async def test_deploy_app(ops_test: OpsTest, app_charm, tmp_path_factory):
 
     await ops_test.model.deploy(
         app_charm.charm,
+        series=APP_SERIES,
         application_name=SOURCE_APP,
         resources={PLUGIN_RESOURCE_KEY: plugin_path, **app_charm.resources},
         config={"mode": "source", "db_name": SOURCE_DB},
@@ -165,6 +167,7 @@ async def test_deploy_sink_app(ops_test: OpsTest, app_charm, tmp_path_factory):
 
     await ops_test.model.deploy(
         app_charm.charm,
+        series=APP_SERIES,
         application_name=SINK_APP,
         resources={PLUGIN_RESOURCE_KEY: plugin_path, **app_charm.resources},
         config={"mode": "sink", "db_name": SINK_DB},

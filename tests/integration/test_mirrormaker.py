@@ -8,6 +8,7 @@ from subprocess import PIPE, check_output
 
 import pytest
 from helpers import (
+    APP_SERIES,
     CONNECT_APP,
     CONNECT_CHANNEL,
     KAFKA_APP,
@@ -74,6 +75,7 @@ async def test_deploy_app(ops_test: OpsTest, app_charm):
     mm_config = {"prefix_topics": "false"}
     await ops_test.model.deploy(
         app_charm.charm,
+        series=APP_SERIES,
         application_name=MM_APP,
         resources={**app_charm.resources},
         config=mm_config,
@@ -201,6 +203,7 @@ async def test_deploy_active_active(ops_test: OpsTest, substrate, app_charm, tls
     mm_config = {"prefix_topics": "true"}
     await ops_test.model.deploy(
         app_charm.charm,
+        series=APP_SERIES,
         application_name=MM_APP_B,
         resources={**app_charm.resources},
         config=mm_config,
