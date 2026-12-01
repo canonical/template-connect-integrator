@@ -56,7 +56,7 @@ jobs:
     needs:
       - lint
       - unit-test
-    runs-on: ${{ matrix.tox-environments == 'integration-opensearch' && 'self-hosted-linux-amd64-noble-large' || 'ubuntu-24.04' }}
+    runs-on: self-hosted-linux-amd64-noble-large
     timeout-minutes: 240
     steps:
       - name: (GitHub hosted) Free up disk space
