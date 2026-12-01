@@ -74,7 +74,7 @@ async def test_deploy_cluster(ops_test: OpsTest, deploy_kafka_connect):
             channel=KAFKA_CHANNEL,
             application_name=KAFKA_APP,
             num_units=1,
-            series="jammy",
+            series="noble",
             config={"roles": "broker,controller"},
         ),
         ops_test.model.deploy(

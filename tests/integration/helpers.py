@@ -17,12 +17,12 @@ from pytest_operator.plugin import OpsTest
 
 K8S_IMAGE = "ubuntu/python:3.10-22.04"
 CONNECT_APP = "kafka-connect"
-CONNECT_CHANNEL = "latest/edge"
+CONNECT_CHANNEL = "4/edge"
 CONNECT_ADMIN_USER = "admin"
 CONNECT_REST_PORT = 8083
 KAFKA_APP = "kafka"
 KAFKA_APP_B = "kafka-b"
-KAFKA_CHANNEL = "3/edge"
+KAFKA_CHANNEL = "4/edge"
 MYSQL_APP = "mysql"
 MYSQL_CHANNEL = "8.0/stable"
 POSTGRES_APP = "postgresql"
