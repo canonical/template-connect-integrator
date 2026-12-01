@@ -52,7 +52,7 @@ jobs:
       - name: Install CLI
         run: pipx install git+https://github.com/canonical/data-platform-workflows@'29.3.0-rc.1'#subdirectory=python/cli
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Collect charm platforms to build from charmcraft.yaml
         id: collect
         run: collect-charm-platforms --directory=.
@@ -119,7 +119,7 @@ jobs:
     name: '${{ matrix.build-args.name }} - ${{ matrix.platform.name }}'
     needs:
       - collect-platforms
-    runs-on: ${{ matrix.platform.runner }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - name: Install CLI
@@ -131,7 +131,7 @@ jobs:
         id: lxd-snap-version
         run: parse-snap-version --revision='${{ inputs.lxd-snap-revision }}' --channel='${{ inputs.lxd-snap-channel }}' --revision-input-name=lxd-snap-revision --channel-input-name=lxd-snap-channel
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up environment
         run: |
           sudo snap install lxd ${{ steps.lxd-snap-version.outputs.install_flag }}
