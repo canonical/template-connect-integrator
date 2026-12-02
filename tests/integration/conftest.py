@@ -62,17 +62,9 @@ async def deploy_kafka_connect(ops_test: OpsTest, substrate) -> None:
 @pytest.fixture(scope="module")
 async def app_charm(ops_test: OpsTest, substrate: str) -> AppCharm:
     """Builds the integrator charm."""
-    charm_path = "./build/"
-    subprocess.check_output(
-        "charmcraft pack --platform ubuntu@24.04:amd64",
-        shell=True,
-        stderr=subprocess.PIPE,
-        cwd=charm_path,
-    )
-
-    charms = glob.glob("./build/*24.04-amd64.charm")
+    charms = glob.glob("./*24.04-amd64.charm")
     if not charms:
-        raise FileNotFoundError
+        raise FileNotFoundError("Test charm can't be found in the main folder.")
 
     resources = {} if substrate == "vm" else {"base-image": K8S_IMAGE}
 

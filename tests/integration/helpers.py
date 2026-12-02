@@ -1,10 +1,12 @@
 import json
 import logging
+import os
 import random
 import re
 import socket
 import ssl
 import string
+import subprocess
 from dataclasses import dataclass
 
 import kafka
@@ -269,17 +271,31 @@ async def cleanup_mm_topics(
 
 async def _kafka_auth_config(ops_test: OpsTest, kafka_app: str, tls: bool = False):
     """Generates the kafka configuration."""
-    username = "admin"
-    password = await get_kafka_password(ops_test, kafka_app)
+    substrate = os.environ.get("SUBSTRATE", "vm").lower()
+    if substrate == "vm":
+        cmd = "juju ssh kafka/leader sudo cat /var/snap/charmed-kafka/current/etc/kafka/client.properties | grep username"
+    else:
+        cmd = "juju ssh --container kafka kafka/leader cat /etc/kafka/client.properties | grep username"
+
+    raw = subprocess.check_output(cmd, stderr=subprocess.PIPE, universal_newlines=True, shell=True)
+
+    username = password = ""
+    if match := re.search('username="(.+?)"', raw):
+        username = match.group(1)
+    if match := re.search('password="(.+?)"', raw):
+        password = match.group(1)
     server = await get_unit_ipv4_address(ops_test, ops_test.model.applications[kafka_app].units[0])
 
-    port = 19093 if tls else 19092
-    security_protocol = "SASL_SSL" if tls else "SASL_PLAINTEXT"
+    assert all([username, password, server]), "Can't extract Kafka credentials."
+
+    # Kafka 4 always uses SASL_SSL for internal comm.
+    port = 19093
+    security_protocol = "SASL_SSL"
     ssl_context = None
-    if tls:
-        ssl_context = ssl.create_default_context()
-        ssl_context.check_hostname = False
-        ssl_context.verify_mode = ssl.CERT_NONE
+
+    ssl_context = ssl.create_default_context()
+    ssl_context.check_hostname = False
+    ssl_context.verify_mode = ssl.CERT_NONE
 
     return {
         "bootstrap_servers": f"{server}:{port}",

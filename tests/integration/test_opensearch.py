@@ -97,7 +97,7 @@ async def test_deploy_cluster(ops_test: OpsTest, deploy_kafka_connect):
 
     await ops_test.model.add_relation(CONNECT_APP, KAFKA_APP)
     await ops_test.model.add_relation(CONNECT_APP, TLS_APP)
-    await ops_test.model.add_relation(OPENSEARCH_APP, TLS_APP)
+    await ops_test.model.add_relation(f"{OPENSEARCH_APP}:certificates", TLS_APP)
 
     async with ops_test.fast_forward(fast_interval="60s"):
         await ops_test.model.wait_for_idle(
