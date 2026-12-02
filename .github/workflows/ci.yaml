@@ -85,6 +85,7 @@ jobs:
           popd
         env:
           TOXENV: ${{ matrix.tox-environments }}
+          SERIES: noble
       - name: Select tests
         id: select-tests
         run: |
@@ -100,12 +101,14 @@ jobs:
         run: |
           extra_args=""
           environment="integration-${{ matrix.tox-environments }}"
-          if [ $environment == "mirrormaker-tls" ]
+          if [ $environment == "integration-mirrormaker-tls" ]
           then
              extra_args="--tls"
              environment="integration-mirrormaker"
           fi
           tox run -e $environment -- -m '${{ steps.select-tests.outputs.mark_expression }}' $extra_args
+        env:
+          SERIES: noble
 
 
   integration-test-k8s:
@@ -154,6 +157,8 @@ jobs:
           popd
         env:
           TOXENV: ${{ matrix.tox-environments }}
+          SUBSTRATE: k8s
+          SERIES: noble
       - name: Select tests
         id: select-tests
         run: |
@@ -169,7 +174,7 @@ jobs:
         run: |
           extra_args=""
           environment="integration-${{ matrix.tox-environments }}"
-          if [ $environment == "mirrormaker-tls" ]
+          if [ $environment == "integration-mirrormaker-tls" ]
           then
              extra_args="--tls"
              environment="integration-mirrormaker"
@@ -177,3 +182,4 @@ jobs:
           tox run -e $environment -- -m '${{ steps.select-tests.outputs.mark_expression }}' $extra_args
         env:
           SUBSTRATE: k8s
+          SERIES: noble

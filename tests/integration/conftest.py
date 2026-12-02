@@ -11,6 +11,8 @@ from pathlib import Path
 
 import pytest
 from helpers import (
+    CHARM_BASES,
+    CHARM_SERIES,
     CONNECT_APP,
     CONNECT_CHANNEL,
     K8S_IMAGE,
@@ -61,7 +63,7 @@ async def deploy_kafka_connect(ops_test: OpsTest, substrate) -> None:
 @pytest.fixture(scope="module")
 async def app_charm(ops_test: OpsTest, substrate: str) -> AppCharm:
     """Builds the integrator charm."""
-    charms = glob.glob("./*24.04-amd64.charm")
+    charms = glob.glob(f"./*{CHARM_BASES[CHARM_SERIES]}-amd64.charm")
     if not charms:
         raise FileNotFoundError("Test charm can't be found in the main folder.")
 

@@ -18,7 +18,14 @@ from ops.model import Unit
 from pytest_operator.plugin import OpsTest
 
 APP_SERIES = "noble"
-K8S_IMAGE = "ubuntu/python:3.10-22.04"
+# Series the integrator charm is built for (must match `SERIES` passed to `make build`)
+CHARM_SERIES = os.environ.get("SERIES", "jammy").lower()
+K8S_IMAGES = {
+    "jammy": "ubuntu/python:3.10-22.04",
+    "noble": "ubuntu/python:3.12-24.04",
+}
+CHARM_BASES = {"jammy": "22.04", "noble": "24.04"}
+K8S_IMAGE = K8S_IMAGES[CHARM_SERIES]
 CONNECT_APP = "kafka-connect"
 CONNECT_CHANNEL = "4/edge"
 CONNECT_ADMIN_USER = "admin"

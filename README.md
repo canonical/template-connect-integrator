@@ -12,6 +12,8 @@ Example implementations are provided in the `examples` folder. You could easily 
 - `BUILD_DIRECTORY`: path to the directory where charmcraft build artefacts are going to be stored
 - `IMPL`: the target implementation, provided in the `examples` folder. Currently, valid values are: `mysql`, `opensearch`, `postgresql`, `s3`. If you would like a new implementation, you should implement the `BaseIntegrator` and `BaseConfigFormatter` interfaces, inspired by the examples provided.
 - `DATA_INTERFACE`: type of the data_interface to use on the `data` relation, e.g. `mysql_client`, `kafka_client`, `s3`, etc.
+- `SUBSTRATE`: target substrate, either `vm` (default) or `k8s`.
+- `SERIES`: target Ubuntu series, either `jammy` (default) or `noble`. On `k8s`, this selects the `base-image` OCI resource (`ubuntu/python:3.10-22.04` or `ubuntu/python:3.12-24.04`) and restricts the charm `platforms` to the matching base (`ubuntu@22.04` or `ubuntu@24.04`).
 
 ### Example
 
@@ -20,7 +22,9 @@ make build \
     NAME=my-mysql-integrator \
     BUILD_DIRECTORY=build \
     IMPL=mysql \
-    DATA_INTERFACE=mysql_client
+    DATA_INTERFACE=mysql_client \
+    SUBSTRATE=vm \
+    SERIES=jammy
 
 juju deploy build/*.charm --resource connect-plugin=/path/to/plugin.tar --config mode=[source|sink] integrator
 ```

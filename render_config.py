@@ -7,6 +7,7 @@
 import argparse
 import importlib
 import os
+import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -23,6 +24,14 @@ class Settings:
 
     output_path: Path
     impl: str = "mysql"
+    substrate: str = "vm"
+    series: str = "jammy"
+
+
+SERIES_PLATFORMS = {
+    "jammy": "ubuntu@22.04:amd64",
+    "noble": "ubuntu@24.04:amd64",
+}
 
 
 IMPLEMENTATIONS = {
@@ -54,9 +63,40 @@ def parse_args() -> Settings:
         default="mysql",
     )
 
+    parser.add_argument(
+        "--substrate",
+        help="target substrate, either vm or k8s, defaults to vm.",
+        type=str,
+        choices=["vm", "k8s"],
+        default="vm",
+    )
+
+    parser.add_argument(
+        "--series",
+        help="target Ubuntu series, either jammy or noble, defaults to jammy.",
+        type=str,
+        choices=list(SERIES_PLATFORMS),
+        default="jammy",
+    )
+
     args, _ = parser.parse_known_args()
 
-    return Settings(output_path=args.output, impl=args.impl)
+    return Settings(
+        output_path=args.output, impl=args.impl, substrate=args.substrate, series=args.series
+    )
+
+
+def render_platforms(output_path: Path, series: str) -> None:
+    """Restricts the `platforms` of the charmcraft.yaml in `output_path` to the given series."""
+    charmcraft_file = output_path / "charmcraft.yaml"
+    content = charmcraft_file.read_text()
+    pattern = re.compile(r"^platforms:\n(?:[ \t]+.*\n)+", re.MULTILINE)
+
+    if not pattern.search(content):
+        sys.exit(f"Failed: no platforms block found in {charmcraft_file}")
+
+    content = pattern.sub(f"platforms:\n  {SERIES_PLATFORMS[series]}:\n", content, count=1)
+    charmcraft_file.write_text(content)
 
 
 def render_config(output_path: Path, module: ModuleType, klass: str) -> str | None:
@@ -83,3 +123,8 @@ if __name__ == "__main__":
         module=module,
         klass=IMPLEMENTATIONS[settings.impl],
     )
+
+    # On K8s, the charm's venv is copied into the workload container, so the charm base
+    # must match the base-image series (Python version).
+    if settings.substrate == "k8s":
+        render_platforms(output_path=settings.output_path, series=settings.series)
