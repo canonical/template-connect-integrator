@@ -280,9 +280,9 @@ async def _kafka_auth_config(ops_test: OpsTest, kafka_app: str, tls: bool = Fals
     """Generates the kafka configuration."""
     substrate = os.environ.get("SUBSTRATE", "vm").lower()
     if substrate == "vm":
-        cmd = f"JUJU_MODEL={ops_test.model_full_name} juju ssh kafka/leader sudo cat /var/snap/charmed-kafka/current/etc/kafka/client.properties | grep username"
+        cmd = f"JUJU_MODEL={ops_test.model_full_name} juju ssh {kafka_app}/leader sudo cat /var/snap/charmed-kafka/current/etc/kafka/client.properties | grep username"
     else:
-        cmd = f"JUJU_MODEL={ops_test.model_full_name} juju ssh --container kafka kafka/leader cat /etc/kafka/client.properties | grep username"
+        cmd = f"JUJU_MODEL={ops_test.model_full_name} juju ssh --container kafka {kafka_app}/leader cat /etc/kafka/client.properties | grep username"
 
     raw = subprocess.check_output(cmd, stderr=subprocess.PIPE, universal_newlines=True, shell=True)
 

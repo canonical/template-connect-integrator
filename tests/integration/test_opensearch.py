@@ -29,8 +29,7 @@ logger = logging.getLogger(__name__)
 OPENSEARCH_APP = "opensearch"
 OPENSEARCH_CHANNEL = "2/edge"
 TLS_APP = "self-signed-certificates"
-TLS_CHANNEL = "latest/stable"
-TLS_REV = 155
+TLS_CHANNEL = "1/stable"
 INDEX = "sink_index"
 SINK_APP = "os-sink-integrator"
 FIXTURE_PARAMS = DatabaseFixtureParams(app_name=OPENSEARCH_APP, db_name=INDEX, no_records=53)
@@ -89,7 +88,6 @@ async def test_deploy_cluster(ops_test: OpsTest, deploy_kafka_connect):
         ops_test.model.deploy(
             TLS_APP,
             channel=TLS_CHANNEL,
-            revision=TLS_REV,
             application_name=TLS_APP,
             series="jammy",
         ),
