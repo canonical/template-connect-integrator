@@ -78,11 +78,13 @@ jobs:
           juju-channel: 3.6/stable
       - name: Pack charm
         run: |
-          tox run -e prepare-${{ matrix.tox-environments }}
+          tox run -e prepare-${TOXENV%-tls}
           pushd ./build/
           charmcraft pack -v --platform ubuntu@24.04:amd64
           cp *.charm ../
           popd
+        env:
+          TOXENV: ${{ matrix.tox-environments }}
       - name: Select tests
         id: select-tests
         run: |
@@ -104,8 +106,6 @@ jobs:
              environment="integration-mirrormaker"
           fi
           tox run -e $environment -- -m '${{ steps.select-tests.outputs.mark_expression }}' $extra_args
-        env:
-          CI_PACKED_CHARMS: ${{ needs.build.outputs.charms }}
 
 
   integration-test-k8s:
@@ -147,11 +147,13 @@ jobs:
           juju-channel: 3.6/stable
       - name: Pack charm
         run: |
-          tox run -e prepare-${{ matrix.tox-environments }}
+          tox run -e prepare-${TOXENV%-tls}
           pushd ./build/
           charmcraft pack -v --platform ubuntu@24.04:amd64
           cp *.charm ../
           popd
+        env:
+          TOXENV: ${{ matrix.tox-environments }}
       - name: Select tests
         id: select-tests
         run: |
@@ -166,7 +168,7 @@ jobs:
       - name: Run integration tests
         run: |
           extra_args=""
-          environment=${{ matrix.tox-environments }}
+          environment="integration-${{ matrix.tox-environments }}"
           if [ $environment == "mirrormaker-tls" ]
           then
              extra_args="--tls"
@@ -174,5 +176,4 @@ jobs:
           fi
           tox run -e $environment -- -m '${{ steps.select-tests.outputs.mark_expression }}' $extra_args
         env:
-          CI_PACKED_CHARMS: ${{ needs.build.outputs.charms }}
           SUBSTRATE: k8s
