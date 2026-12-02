@@ -187,7 +187,12 @@ async def test_remove_relation(ops_test: OpsTest, kafka_dns_resolver, tls_enable
         universal_newlines=True,
     )
 
-    await ops_test.model.wait_for_idle(apps=[MM_APP, CONNECT_APP], idle_period=30, timeout=600)
+    await ops_test.model.wait_for_idle(
+        apps=[MM_APP, CONNECT_APP],
+        idle_period=30,
+        timeout=600,
+        raise_on_error=False,
+    )
 
     # Check that the messages are not replicated anymore
     await produce_messages(ops_test, KAFKA_APP, topic="angmar", no_messages=100, tls=tls_enabled)

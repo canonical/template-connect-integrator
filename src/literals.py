@@ -36,10 +36,10 @@ PLUGIN_RESOURCE_KEY = "connect-plugin"
 # sharing the password through the config on the integrator charm.
 if SUBSTRATE == "k8s":
     CONNECT_TRUSTSTORE_PASSWORD_PATH = "/etc/connect/truststore.password"
-    CONNECT_TRUSTSTORE_PATH = "/etc/connect/truststore.jks"
+    CONNECT_TRUSTSTORE_PATH = "/etc/connect/connect-truststore.jks"
 elif SUBSTRATE == "vm":
     CONNECT_TRUSTSTORE_PASSWORD_PATH = (
         "/var/snap/charmed-kafka/current/etc/connect/truststore.password"
     )
-    CONNECT_TRUSTSTORE_PATH = "/var/snap/charmed-kafka/current/etc/connect/truststore.jks"
+    CONNECT_TRUSTSTORE_PATH = "/var/snap/charmed-kafka/current/etc/connect/connect-truststore.jks"
 CONNECT_TRUSTSTORE_PASSWORD_KEY = "truststore"
