@@ -6,7 +6,6 @@
 import dataclasses
 import glob
 import os
-import subprocess
 from functools import partial
 from pathlib import Path
 
