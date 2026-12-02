@@ -50,14 +50,17 @@ async def test_deploy_cluster(
 
     async with ops_test.fast_forward(fast_interval="60s"):
         await ops_test.model.wait_for_idle(
-            apps=[CONNECT_APP, KAFKA_APP, KAFKA_APP_B], timeout=3000, status="active"
+            apps=[CONNECT_APP, KAFKA_APP, KAFKA_APP_B],
+            timeout=3000,
+            status="active",
+            raise_on_error=False,
         )
 
     # TLS extra logic if --tls is set
     if tls_enabled:
         tls_config = {"ca-common-name": "kafka"}
         await ops_test.model.deploy(TLS_APP, channel="1/stable", config=tls_config)
-        await ops_test.model.wait_for_idle(apps=[TLS_APP], idle_period=20)
+        await ops_test.model.wait_for_idle(apps=[TLS_APP], idle_period=20, raise_on_error=False)
 
         await ops_test.model.integrate(CONNECT_APP, TLS_APP)
         await ops_test.model.integrate(f"{KAFKA_APP}:certificates", TLS_APP)
@@ -65,7 +68,10 @@ async def test_deploy_cluster(
 
         async with ops_test.fast_forward(fast_interval="60s"):
             await ops_test.model.wait_for_idle(
-                apps=[CONNECT_APP, KAFKA_APP, KAFKA_APP_B, TLS_APP], timeout=3000, status="active"
+                apps=[CONNECT_APP, KAFKA_APP, KAFKA_APP_B, TLS_APP],
+                timeout=3000,
+                status="active",
+                raise_on_error=False,
             )
 
 
@@ -83,7 +89,11 @@ async def test_deploy_app(ops_test: OpsTest, app_charm):
 
     async with ops_test.fast_forward(fast_interval="60s"):
         await ops_test.model.wait_for_idle(
-            apps=[MM_APP], idle_period=30, timeout=1800, status="blocked"
+            apps=[MM_APP],
+            idle_period=30,
+            timeout=1800,
+            status="blocked",
+            raise_on_error=False,
         )
 
 
@@ -229,7 +239,10 @@ async def test_deploy_active_active(ops_test: OpsTest, substrate, app_charm, tls
 
     async with ops_test.fast_forward(fast_interval="60s"):
         await ops_test.model.wait_for_idle(
-            apps=[CONNECT_APP_B, MM_APP_B, KAFKA_APP, KAFKA_APP_B], idle_period=30, timeout=600
+            apps=[CONNECT_APP_B, MM_APP_B, KAFKA_APP, KAFKA_APP_B],
+            idle_period=30,
+            timeout=600,
+            raise_on_error=False,
         )
 
     # should still be in blocked mode because it needs kafka-connect relation

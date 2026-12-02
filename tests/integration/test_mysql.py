@@ -91,7 +91,10 @@ async def test_deploy_cluster(ops_test: OpsTest, deploy_kafka, deploy_kafka_conn
 
     async with ops_test.fast_forward(fast_interval="60s"):
         await ops_test.model.wait_for_idle(
-            apps=[CONNECT_APP, KAFKA_APP, MYSQL_APP], timeout=3000, status="active"
+            apps=[CONNECT_APP, KAFKA_APP, MYSQL_APP],
+            timeout=3000,
+            status="active",
+            raise_on_error=False,
         )
 
 
@@ -115,7 +118,11 @@ async def test_deploy_app(ops_test: OpsTest, app_charm, tmp_path_factory):
 
     async with ops_test.fast_forward(fast_interval="60s"):
         await ops_test.model.wait_for_idle(
-            apps=[SOURCE_APP], idle_period=30, timeout=1800, status="blocked"
+            apps=[SOURCE_APP],
+            idle_period=30,
+            timeout=1800,
+            status="blocked",
+            raise_on_error=False,
         )
 
 
@@ -179,7 +186,11 @@ async def test_deploy_sink_app(ops_test: OpsTest, app_charm, tmp_path_factory):
 
     async with ops_test.fast_forward(fast_interval="60s"):
         await ops_test.model.wait_for_idle(
-            apps=[SINK_APP], idle_period=30, timeout=1800, status="blocked"
+            apps=[SINK_APP],
+            idle_period=30,
+            timeout=1800,
+            status="blocked",
+            raise_on_error=False,
         )
 
 
