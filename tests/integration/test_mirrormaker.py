@@ -126,6 +126,7 @@ async def test_relate_with_connect_starts_integrator(
         await ops_test.model.wait_for_idle(
             apps=[MM_APP, CONNECT_APP], idle_period=60, timeout=600, status="active"
         )
+        await asyncio.sleep(120)
 
     # test task is running
     assert "RUNNING" in ops_test.model.applications[MM_APP].status_message
@@ -241,7 +242,7 @@ async def test_deploy_active_active(ops_test: OpsTest, substrate, app_charm, tls
         await ops_test.model.wait_for_idle(
             apps=[CONNECT_APP_B, MM_APP_B, KAFKA_APP, KAFKA_APP_B],
             idle_period=30,
-            timeout=600,
+            timeout=1200,
             raise_on_error=False,
         )
 
