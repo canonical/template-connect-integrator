@@ -52,7 +52,7 @@ jobs:
       - name: Install CLI
         run: pipx install git+https://github.com/canonical/data-platform-workflows@'29.3.0-rc.1'#subdirectory=python/cli
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Collect charm platforms to build from charmcraft.yaml
         id: collect
         run: collect-charm-platforms --directory=.
@@ -70,56 +70,92 @@ jobs:
             substrate: vm
             data-interface: mysql_client
             impl: mysql
+            series: noble  # has no effect on VM
           - name: mysql-connect-k8s-integrator
             substrate: k8s
             data-interface: mysql_client
             impl: mysql
+            series: jammy
+          - name: mysql-connect-k8s-integrator
+            substrate: k8s
+            data-interface: mysql_client
+            impl: mysql
+            series: noble
           # postgresql
           - name: postgresql-connect-integrator
             substrate: vm
             data-interface: postgresql_client
             impl: postgresql
+            series: noble  # has no effect on VM
           - name: postgresql-connect-k8s-integrator
             substrate: k8s
             data-interface: postgresql_client
             impl: postgresql
+            series: jammy
+          - name: postgresql-connect-k8s-integrator
+            substrate: k8s
+            data-interface: postgresql_client
+            impl: postgresql
+            series: noble
           # s3
           - name: s3-connect-integrator
             substrate: vm
             data-interface: s3
             impl: s3
+            series: noble  # has no effect on VM
           - name: s3-connect-k8s-integrator
             substrate: k8s
             data-interface: s3
             impl: s3
+            series: jammy
+          - name: s3-connect-k8s-integrator
+            substrate: k8s
+            data-interface: s3
+            impl: s3
+            series: noble
           # opensearch
           - name: opensearch-connect-integrator
             substrate: vm
             data-interface: opensearch_client
             impl: opensearch
+            series: noble  # has no effect on VM
           # mongodb
           - name: mongodb-connect-integrator
             substrate: vm
             data-interface: mongodb_client
             impl: mongodb
+            series: noble  # has no effect on VM
           - name: mongodb-connect-k8s-integrator
             substrate: k8s
             data-interface: mongodb_client
             impl: mongodb
+            series: jammy
+          - name: mongodb-connect-k8s-integrator
+            substrate: k8s
+            data-interface: mongodb_client
+            impl: mongodb
+            series: noble
           # mirrormaker
           - name: mirrormaker-connect-integrator
             substrate: vm
             data-interface: kafka_client
             impl: mirrormaker
+            series: noble  # has no effect on VM
           - name: mirrormaker-connect-k8s-integrator
             substrate: k8s
             data-interface: kafka_client
             impl: mirrormaker
+            series: jammy
+          - name: mirrormaker-connect-k8s-integrator
+            substrate: k8s
+            data-interface: kafka_client
+            impl: mirrormaker
+            series: noble
 
     name: '${{ matrix.build-args.name }} - ${{ matrix.platform.name }}'
     needs:
       - collect-platforms
-    runs-on: ${{ matrix.platform.runner }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - name: Install CLI
@@ -131,7 +167,7 @@ jobs:
         id: lxd-snap-version
         run: parse-snap-version --revision='${{ inputs.lxd-snap-revision }}' --channel='${{ inputs.lxd-snap-channel }}' --revision-input-name=lxd-snap-revision --channel-input-name=lxd-snap-channel
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up environment
         run: |
           sudo snap install lxd ${{ steps.lxd-snap-version.outputs.install_flag }}
@@ -164,7 +200,8 @@ jobs:
             BUILD_DIRECTORY=build \
             IMPL=${{ matrix.build-args.impl }} \
             DATA_INTERFACE=${{ matrix.build-args.data-interface }} \
-            SUBSTRATE=${{ matrix.build-args.substrate }}
+            SUBSTRATE=${{ matrix.build-args.substrate }} \
+            SERIES=${{ matrix.build-args.series }}
       - name: Pack charm
         id: pack
         run: |

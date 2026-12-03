@@ -4,12 +4,15 @@
 
 
 import dataclasses
+import glob
 import os
 from functools import partial
 from pathlib import Path
 
 import pytest
 from helpers import (
+    CHARM_BASES,
+    CHARM_SERIES,
     CONNECT_APP,
     CONNECT_CHANNEL,
     K8S_IMAGE,
@@ -30,7 +33,7 @@ from pytest_operator.plugin import OpsTest
 
 @dataclasses.dataclass
 class AppCharm:
-    charm: Path
+    charm: Path | str
     resources: dict
 
 
@@ -60,12 +63,13 @@ async def deploy_kafka_connect(ops_test: OpsTest, substrate) -> None:
 @pytest.fixture(scope="module")
 async def app_charm(ops_test: OpsTest, substrate: str) -> AppCharm:
     """Builds the integrator charm."""
-    charm_path = "./build/"
-    charm = await ops_test.build_charm(charm_path)
+    charms = glob.glob(f"./*{CHARM_BASES[CHARM_SERIES]}-amd64.charm")
+    if not charms:
+        raise FileNotFoundError("Test charm can't be found in the main folder.")
 
     resources = {} if substrate == "vm" else {"base-image": K8S_IMAGE}
 
-    return AppCharm(charm=charm, resources=resources)
+    return AppCharm(f"./{charms[0]}", resources=resources)
 
 
 @pytest.fixture(scope="module")

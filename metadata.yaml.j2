@@ -91,7 +91,11 @@ resources:
   base-image:
     type: oci-image
     description: Ubuntu Python OCI Image
+{%- if series == "noble" %}
+    upstream-source: ubuntu/python:3.12-24.04
+{%- else %}
     upstream-source: ubuntu/python:3.10-22.04
+{%- endif %}
 
 containers:
   plugin-server:

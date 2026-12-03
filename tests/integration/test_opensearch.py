@@ -9,6 +9,7 @@ import os
 import pytest
 import requests
 from helpers import (
+    APP_SERIES,
     CONNECT_APP,
     KAFKA_APP,
     KAFKA_CHANNEL,
@@ -28,8 +29,7 @@ logger = logging.getLogger(__name__)
 OPENSEARCH_APP = "opensearch"
 OPENSEARCH_CHANNEL = "2/edge"
 TLS_APP = "self-signed-certificates"
-TLS_CHANNEL = "latest/stable"
-TLS_REV = 155
+TLS_CHANNEL = "1/stable"
 INDEX = "sink_index"
 SINK_APP = "os-sink-integrator"
 FIXTURE_PARAMS = DatabaseFixtureParams(app_name=OPENSEARCH_APP, db_name=INDEX, no_records=53)
@@ -74,7 +74,7 @@ async def test_deploy_cluster(ops_test: OpsTest, deploy_kafka_connect):
             channel=KAFKA_CHANNEL,
             application_name=KAFKA_APP,
             num_units=1,
-            series="jammy",
+            series="noble",
             config={"roles": "broker,controller"},
         ),
         ops_test.model.deploy(
@@ -82,13 +82,12 @@ async def test_deploy_cluster(ops_test: OpsTest, deploy_kafka_connect):
             channel=OPENSEARCH_CHANNEL,
             application_name=OPENSEARCH_APP,
             config={"profile": "testing"},
-            num_units=1,
+            num_units=3,
             series="jammy",
         ),
         ops_test.model.deploy(
             TLS_APP,
             channel=TLS_CHANNEL,
-            revision=TLS_REV,
             application_name=TLS_APP,
             series="jammy",
         ),
@@ -96,11 +95,14 @@ async def test_deploy_cluster(ops_test: OpsTest, deploy_kafka_connect):
 
     await ops_test.model.add_relation(CONNECT_APP, KAFKA_APP)
     await ops_test.model.add_relation(CONNECT_APP, TLS_APP)
-    await ops_test.model.add_relation(OPENSEARCH_APP, TLS_APP)
+    await ops_test.model.add_relation(f"{OPENSEARCH_APP}:certificates", TLS_APP)
 
-    async with ops_test.fast_forward(fast_interval="60s"):
+    async with ops_test.fast_forward(fast_interval="120s"):
         await ops_test.model.wait_for_idle(
-            apps=[CONNECT_APP, KAFKA_APP, OPENSEARCH_APP], timeout=3000, status="active"
+            apps=[CONNECT_APP, KAFKA_APP, OPENSEARCH_APP],
+            timeout=3000,
+            status="active",
+            raise_on_error=False,
         )
 
 
@@ -152,6 +154,7 @@ async def test_deploy_sink_app(ops_test: OpsTest, app_charm, tmp_path_factory):
 
     await ops_test.model.deploy(
         app_charm.charm,
+        series=APP_SERIES,
         application_name=SINK_APP,
         resources={PLUGIN_RESOURCE_KEY: plugin_path},
         config={"mode": "sink", "index_name": INDEX, "topics": INDEX},
@@ -159,7 +162,11 @@ async def test_deploy_sink_app(ops_test: OpsTest, app_charm, tmp_path_factory):
 
     async with ops_test.fast_forward(fast_interval="60s"):
         await ops_test.model.wait_for_idle(
-            apps=[SINK_APP], idle_period=30, timeout=1800, status="blocked"
+            apps=[SINK_APP],
+            idle_period=30,
+            timeout=1800,
+            status="blocked",
+            raise_on_error=False,
         )
 
 

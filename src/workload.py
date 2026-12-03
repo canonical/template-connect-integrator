@@ -8,6 +8,7 @@ import inspect
 import logging
 import os
 import subprocess
+import sys
 from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import BinaryIO, Mapping
@@ -344,7 +345,10 @@ class K8sPluginServer(BasePluginServer):
 
     service: str = SERVICE_NAME
     stage_dir: str = "/home/workload/"
-    python_path: str = f"{stage_dir}/charm/venv/lib/python3.10/site-packages/"
+    # The charm's venv is copied into the workload container, so its Python version
+    # must match the one shipped in the base-image.
+    python_version: str = f"python{sys.version_info.major}.{sys.version_info.minor}"
+    python_path: str = f"{stage_dir}/charm/venv/lib/{python_version}/site-packages/"
 
     def __init__(
         self,

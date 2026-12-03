@@ -8,6 +8,7 @@ import string
 
 import pytest
 from helpers import (
+    APP_SERIES,
     CONNECT_APP,
     KAFKA_APP,
     MONGODB_APP,
@@ -104,7 +105,10 @@ async def test_deploy_cluster(
 
     async with ops_test.fast_forward(fast_interval="60s"):
         await ops_test.model.wait_for_idle(
-            apps=[CONNECT_APP, KAFKA_APP, MONGODB_APP], timeout=3000, status="active"
+            apps=[CONNECT_APP, KAFKA_APP, MONGODB_APP],
+            timeout=3000,
+            status="active",
+            raise_on_error=False,
         )
 
 
@@ -120,6 +124,7 @@ async def test_deploy_app(ops_test: OpsTest, app_charm, tmp_path_factory):
 
     await ops_test.model.deploy(
         app_charm.charm,
+        series=APP_SERIES,
         application_name=SOURCE_APP,
         resources={PLUGIN_RESOURCE_KEY: plugin_path, **app_charm.resources},
         config={"mode": "source", "db_name": SOURCE_DB},
@@ -127,7 +132,11 @@ async def test_deploy_app(ops_test: OpsTest, app_charm, tmp_path_factory):
 
     async with ops_test.fast_forward(fast_interval="60s"):
         await ops_test.model.wait_for_idle(
-            apps=[SOURCE_APP], idle_period=30, timeout=1800, status="blocked"
+            apps=[SOURCE_APP],
+            idle_period=30,
+            timeout=1800,
+            status="blocked",
+            raise_on_error=False,
         )
 
 

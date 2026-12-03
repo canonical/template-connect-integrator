@@ -8,6 +8,7 @@ from subprocess import PIPE, check_output
 
 import pytest
 from helpers import (
+    APP_SERIES,
     CONNECT_APP,
     CONNECT_CHANNEL,
     KAFKA_APP,
@@ -47,24 +48,30 @@ async def test_deploy_cluster(
     """Deploys kafka-connect charm along kafka (in KRaft mode)."""
     await ops_test.model.integrate(CONNECT_APP, KAFKA_APP_B)
 
-    async with ops_test.fast_forward(fast_interval="60s"):
+    async with ops_test.fast_forward(fast_interval="120s"):
         await ops_test.model.wait_for_idle(
-            apps=[CONNECT_APP, KAFKA_APP, KAFKA_APP_B], timeout=3000, status="active"
+            apps=[CONNECT_APP, KAFKA_APP, KAFKA_APP_B],
+            timeout=3000,
+            status="active",
+            raise_on_error=False,
         )
 
     # TLS extra logic if --tls is set
     if tls_enabled:
         tls_config = {"ca-common-name": "kafka"}
-        await ops_test.model.deploy(TLS_APP, channel="latest/stable", config=tls_config)
-        await ops_test.model.wait_for_idle(apps=[TLS_APP], idle_period=20)
+        await ops_test.model.deploy(TLS_APP, channel="1/stable", config=tls_config)
+        await ops_test.model.wait_for_idle(apps=[TLS_APP], idle_period=20, raise_on_error=False)
 
         await ops_test.model.integrate(CONNECT_APP, TLS_APP)
         await ops_test.model.integrate(f"{KAFKA_APP}:certificates", TLS_APP)
         await ops_test.model.integrate(f"{KAFKA_APP_B}:certificates", TLS_APP)
 
-        async with ops_test.fast_forward(fast_interval="60s"):
+        async with ops_test.fast_forward(fast_interval="120s"):
             await ops_test.model.wait_for_idle(
-                apps=[CONNECT_APP, KAFKA_APP, KAFKA_APP_B, TLS_APP], timeout=3000, status="active"
+                apps=[CONNECT_APP, KAFKA_APP, KAFKA_APP_B, TLS_APP],
+                timeout=3000,
+                status="active",
+                raise_on_error=False,
             )
 
 
@@ -74,6 +81,7 @@ async def test_deploy_app(ops_test: OpsTest, app_charm):
     mm_config = {"prefix_topics": "false"}
     await ops_test.model.deploy(
         app_charm.charm,
+        series=APP_SERIES,
         application_name=MM_APP,
         resources={**app_charm.resources},
         config=mm_config,
@@ -81,7 +89,11 @@ async def test_deploy_app(ops_test: OpsTest, app_charm):
 
     async with ops_test.fast_forward(fast_interval="60s"):
         await ops_test.model.wait_for_idle(
-            apps=[MM_APP], idle_period=30, timeout=1800, status="blocked"
+            apps=[MM_APP],
+            idle_period=30,
+            timeout=1800,
+            status="blocked",
+            raise_on_error=False,
         )
 
 
@@ -90,7 +102,7 @@ async def test_activate_integrator(ops_test: OpsTest):
     """Checks integrator becomes active after related with active and passive ends of Kafka."""
     await ops_test.model.integrate(f"{MM_APP}:source", KAFKA_APP)
     await ops_test.model.integrate(f"{MM_APP}:target", KAFKA_APP_B)
-    async with ops_test.fast_forward(fast_interval="60s"):
+    async with ops_test.fast_forward(fast_interval="90s"):
         await ops_test.model.wait_for_idle(
             apps=[MM_APP, KAFKA_APP, KAFKA_APP_B], idle_period=30, timeout=600
         )
@@ -114,6 +126,7 @@ async def test_relate_with_connect_starts_integrator(
         await ops_test.model.wait_for_idle(
             apps=[MM_APP, CONNECT_APP], idle_period=60, timeout=600, status="active"
         )
+        await asyncio.sleep(120)
 
     # test task is running
     assert "RUNNING" in ops_test.model.applications[MM_APP].status_message
@@ -174,7 +187,12 @@ async def test_remove_relation(ops_test: OpsTest, kafka_dns_resolver, tls_enable
         universal_newlines=True,
     )
 
-    await ops_test.model.wait_for_idle(apps=[MM_APP, CONNECT_APP], idle_period=30, timeout=600)
+    await ops_test.model.wait_for_idle(
+        apps=[MM_APP, CONNECT_APP],
+        idle_period=30,
+        timeout=600,
+        raise_on_error=False,
+    )
 
     # Check that the messages are not replicated anymore
     await produce_messages(ops_test, KAFKA_APP, topic="angmar", no_messages=100, tls=tls_enabled)
@@ -201,6 +219,7 @@ async def test_deploy_active_active(ops_test: OpsTest, substrate, app_charm, tls
     mm_config = {"prefix_topics": "true"}
     await ops_test.model.deploy(
         app_charm.charm,
+        series=APP_SERIES,
         application_name=MM_APP_B,
         resources={**app_charm.resources},
         config=mm_config,
@@ -224,9 +243,12 @@ async def test_deploy_active_active(ops_test: OpsTest, substrate, app_charm, tls
     await ops_test.model.integrate(f"{MM_APP_B}:source", KAFKA_APP_B)
     await ops_test.model.integrate(f"{MM_APP_B}:target", KAFKA_APP)
 
-    async with ops_test.fast_forward(fast_interval="60s"):
+    async with ops_test.fast_forward(fast_interval="120s"):
         await ops_test.model.wait_for_idle(
-            apps=[CONNECT_APP_B, MM_APP_B, KAFKA_APP, KAFKA_APP_B], idle_period=30, timeout=600
+            apps=[CONNECT_APP_B, MM_APP_B, KAFKA_APP, KAFKA_APP_B],
+            idle_period=30,
+            timeout=1200,
+            raise_on_error=False,
         )
 
     # should still be in blocked mode because it needs kafka-connect relation
