@@ -48,7 +48,7 @@ async def test_deploy_cluster(
     """Deploys kafka-connect charm along kafka (in KRaft mode)."""
     await ops_test.model.integrate(CONNECT_APP, KAFKA_APP_B)
 
-    async with ops_test.fast_forward(fast_interval="60s"):
+    async with ops_test.fast_forward(fast_interval="120s"):
         await ops_test.model.wait_for_idle(
             apps=[CONNECT_APP, KAFKA_APP, KAFKA_APP_B],
             timeout=3000,
@@ -66,7 +66,7 @@ async def test_deploy_cluster(
         await ops_test.model.integrate(f"{KAFKA_APP}:certificates", TLS_APP)
         await ops_test.model.integrate(f"{KAFKA_APP_B}:certificates", TLS_APP)
 
-        async with ops_test.fast_forward(fast_interval="60s"):
+        async with ops_test.fast_forward(fast_interval="120s"):
             await ops_test.model.wait_for_idle(
                 apps=[CONNECT_APP, KAFKA_APP, KAFKA_APP_B, TLS_APP],
                 timeout=3000,
@@ -102,7 +102,7 @@ async def test_activate_integrator(ops_test: OpsTest):
     """Checks integrator becomes active after related with active and passive ends of Kafka."""
     await ops_test.model.integrate(f"{MM_APP}:source", KAFKA_APP)
     await ops_test.model.integrate(f"{MM_APP}:target", KAFKA_APP_B)
-    async with ops_test.fast_forward(fast_interval="60s"):
+    async with ops_test.fast_forward(fast_interval="90s"):
         await ops_test.model.wait_for_idle(
             apps=[MM_APP, KAFKA_APP, KAFKA_APP_B], idle_period=30, timeout=600
         )
@@ -243,7 +243,7 @@ async def test_deploy_active_active(ops_test: OpsTest, substrate, app_charm, tls
     await ops_test.model.integrate(f"{MM_APP_B}:source", KAFKA_APP_B)
     await ops_test.model.integrate(f"{MM_APP_B}:target", KAFKA_APP)
 
-    async with ops_test.fast_forward(fast_interval="60s"):
+    async with ops_test.fast_forward(fast_interval="120s"):
         await ops_test.model.wait_for_idle(
             apps=[CONNECT_APP_B, MM_APP_B, KAFKA_APP, KAFKA_APP_B],
             idle_period=30,
