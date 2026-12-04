@@ -152,6 +152,28 @@ jobs:
             impl: mirrormaker
             series: noble
 
+        exclude:
+          - platform: {name: ubuntu@24.04:amd64, runner: ubuntu-latest, name_in_artifact: ubuntu@24.04-amd64}
+            build-args: {name: mysql-connect-k8s-integrator, substrate: k8s, data-interface: mysql_client, impl: mysql, series: jammy}
+          - platform: {name: ubuntu@24.04:amd64, runner: ubuntu-latest, name_in_artifact: ubuntu@24.04-amd64}
+            build-args: {name: postgresql-connect-k8s-integrator, substrate: k8s, data-interface: postgresql_client, impl: postgresql, series: jammy}
+          - platform: {name: ubuntu@24.04:amd64, runner: ubuntu-latest, name_in_artifact: ubuntu@24.04-amd64}
+            build-args: {name: s3-connect-k8s-integrator, substrate: k8s, data-interface: s3, impl: s3, series: jammy}
+          - platform: {name: ubuntu@24.04:amd64, runner: ubuntu-latest, name_in_artifact: ubuntu@24.04-amd64}
+            build-args: {name: mongodb-connect-k8s-integrator, substrate: k8s, data-interface: mongodb_client, impl: mongodb, series: jammy}
+          - platform: {name: ubuntu@24.04:amd64, runner: ubuntu-latest, name_in_artifact: ubuntu@24.04-amd64}
+            build-args: {name: mirrormaker-connect-k8s-integrator, substrate: k8s, data-interface: kafka_client, impl: mirrormaker, series: jammy}
+          - platform: {name: ubuntu@22.04:amd64, runner: ubuntu-latest, name_in_artifact: ubuntu@22.04-amd64}
+            build-args: {name: mysql-connect-k8s-integrator, substrate: k8s, data-interface: mysql_client, impl: mysql, series: noble}
+          - platform: {name: ubuntu@22.04:amd64, runner: ubuntu-latest, name_in_artifact: ubuntu@22.04-amd64}
+            build-args: {name: postgresql-connect-k8s-integrator, substrate: k8s, data-interface: postgresql_client, impl: postgresql, series: noble}
+          - platform: {name: ubuntu@22.04:amd64, runner: ubuntu-latest, name_in_artifact: ubuntu@22.04-amd64}
+            build-args: {name: s3-connect-k8s-integrator, substrate: k8s, data-interface: s3, impl: s3, series: noble}
+          - platform: {name: ubuntu@22.04:amd64, runner: ubuntu-latest, name_in_artifact: ubuntu@22.04-amd64}
+            build-args: {name: mongodb-connect-k8s-integrator, substrate: k8s, data-interface: mongodb_client, impl: mongodb, series: noble}
+          - platform: {name: ubuntu@22.04:amd64, runner: ubuntu-latest, name_in_artifact: ubuntu@22.04-amd64}
+            build-args: {name: mirrormaker-connect-k8s-integrator, substrate: k8s, data-interface: kafka_client, impl: mirrormaker, series: noble}
+
     name: '${{ matrix.build-args.name }} - ${{ matrix.platform.name }}'
     needs:
       - collect-platforms
